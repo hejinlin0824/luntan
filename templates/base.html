@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}我的在线商城{% endblock %}</title>
+
+    <style>
+        /* === 基础和布局样式 === */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 0.9em;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+
+        /* === 主头部导航栏 (顶部白条) === */
+        header {
+            background-color: #fff;
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            text-decoration: none;
+        }
+        header .main-nav a { /* 主导航里的链接 */
+            margin-left: 20px;
+            text-decoration: none;
+            color: #555;
+        }
+        header .main-nav a:hover {
+             color: #007bff;
+        }
+        .logout-button { /* 登出按钮伪装成链接 */
+            display: inline; margin-left: 20px; padding: 0; border: none;
+            background: none; cursor: pointer; color: #555;
+            font-size: inherit; font-family: inherit;
+        }
+        .logout-button:hover { color: #007bff; }
+
+        /* === 分类下拉导航栏 (顶部黑条) === */
+        .category-nav {
+            background-color: #343a40;
+            padding: 0 1rem;
+        }
+        .category-nav ul {
+            margin: 0 auto;
+            max-width: 1200px; /* 与主容器对齐 */
+            padding: 0;
+            list-style: none;
+            display: flex; /* 让一级分类横向排列 */
+        }
+        .category-nav .nav-item {
+            position: relative; /* 这是让下拉菜单正确定位的关键 */
+        }
+        .category-nav .nav-item > a {
+            color: #f8f9fa;
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            display: inline-block;
+        }
+        .category-nav .nav-item:hover {
+            background-color: #495057;
+        }
+        
+        /* 下拉菜单默认样式 (隐藏) */
+        .category-nav .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            min-width: 200px;
+            z-index: 1000;
+        }
+        /* 鼠标悬停时显示下拉菜单 */
+        .category-nav .nav-item:hover .dropdown-menu {
+            display: block;
+        }
+        .category-nav .dropdown-menu li a {
+            color: #333;
+            padding: 10px 15px;
+            display: block;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .category-nav .dropdown-menu li a:hover {
+            background-color: #f5f5f5;
+        }
+        /* 面包屑导航样式 */
+        .breadcrumb {
+            display: flex; padding: 0; margin: 0; list-style: none; background-color: #f8f9fa;
+            border-radius: .25rem; padding: .75rem 1rem;
+        }
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: ">"; padding: 0 .5rem; color: #6c757d;
+        }
+        .breadcrumb-item a { text-decoration: none; color: #007bff; }
+        .breadcrumb-item.active { color: #6c757d; }
+    </style>
+
+    {% block styles %}
+    {% endblock %}
+
+</head>
+<body>
+    <header>
+        <a href="{% url 'homepage' %}" class="logo">我的商城</a>
+        <nav class="main-nav">
+            <a href="{% url 'products:product_list' %}">所有商品</a>
+
+            <a href="{% url 'cart:cart_detail' %}">
+                购物车
+                {% if cart_total_items > 0 %}
+                    ({{ cart_total_items }})
+                {% endif %}
+            </a>
+            {% if user.is_authenticated %}
+                <span>
+                    欢迎, <strong>{{ user.username }}</strong>!
+                    (点数: <strong style="color: #e44d26;">{{ user_profile.points|floatformat:2 }}</strong>)
+                </span>
+                <a href="{% url 'recharge:create_recharge_order' %}">充值</a>
+                <a href="{% url 'recharge:my_orders' %}">我的订单</a>
+                <form action="{% url 'users:logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">登出</button>
+                </form>
+            {% else %}
+                <a href="{% url 'users:login' %}">登录</a>
+                <a href="{% url 'users:register' %}">注册</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <nav class="category-nav">
+        <ul>
+            {% for category in menu_categories %}
+                {% if category.level == 0 %}
+                    <li class="nav-item">
+                        <a href="{% url 'products:product_list_by_category' category.slug %}">
+                            {{ category.name }}
+                        </a>
+                        {% if not category.is_leaf_node %}
+                            <ul class="dropdown-menu">
+                                {% for child in category.get_children %}
+                                    <li>
+                                        <a href="{% url 'products:product_list_by_category' child.slug %}">{{ child.name }}</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </nav>
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 我的在线商城. All Rights Reserved.</p>
+    </footer>
+
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}我的购物车{% endblock %}
+
+{% block content %}
+<h1>我的购物车</h1>
+{% if cart_items %}
+<table style="width:100%; border-collapse: collapse;">
+    <thead>
+        <tr>
+            <th style="text-align:left; padding: 8px; border-bottom: 2px solid #ddd;">图片</th>
+            <th style="text-align:left; padding: 8px; border-bottom: 2px solid #ddd;">商品</th>
+            <th style="text-align:center; padding: 8px; border-bottom: 2px solid #ddd;">数量</th>
+            <th style="text-align:right; padding: 8px; border-bottom: 2px solid #ddd;">单价</th>
+            <th style="text-align:right; padding: 8px; border-bottom: 2px solid #ddd;">总价</th>
+            <th style="text-align:center; padding: 8px; border-bottom: 2px solid #ddd;">操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in cart_items %}
+            <tr>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;">
+                    {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" style="width: 50px; height: 50px; object-fit: cover;" alt="{{ item.product.name }}">
+                    {% else %}
+                        <div style="width:50px; height:50px; background-color:#eee; text-align:center; line-height:50px; color:#aaa;">无图</div>
+                    {% endif %}
+                </td>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ item.product.name }}</td>
+                <td style="text-align:center; padding: 8px; border-bottom: 1px solid #eee;">
+                    <form action="{% url 'cart:cart_remove' item.product.id %}" method="post" style="display:inline;">{% csrf_token %}<button type="submit">-</button></form>
+                    {{ item.quantity }}
+                    <form action="{% url 'cart:cart_add' item.product.id %}" method="post" style="display:inline;">{% csrf_token %}<button type="submit">+</button></form>
+                </td>
+                <td style="text-align:right; padding: 8px; border-bottom: 1px solid #eee;">¥{{ item.product.price }}</td>
+                <td style="text-align:right; padding: 8px; border-bottom: 1px solid #eee;">¥{{ item.get_total_price }}</td>
+                <td style="text-align:center; padding: 8px; border-bottom: 1px solid #eee;">
+                    <form action="{% url 'cart:cart_item_delete' item.product.id %}" method="post">{% csrf_token %}<button type="submit">删除</button></form>
+                </td>
+            </tr>
+        {% endfor %}
+        <tr style="background-color:#f8f8f8;">
+            <td colspan="5" style="text-align:right; padding: 8px; font-weight: bold;">总计</td>
+            <td style="text-align:right; padding: 8px; font-weight: bold;">¥{{ cart.get_total_price }}</td>
+        </tr>
+    </tbody>
+</table>
+{% else %}
+<p>你的购物车是空的。快去<a href="{% url 'products:product_list' %}">逛逛吧</a>！</p>
+{% endif %}
+<p style="text-align:right; margin-top:20px;">
+    <a href="{% url 'products:product_list' %}" style="margin-right: 20px;">继续购物</a>
+    {# 判断用户是否登录 #}
+    {% if user.is_authenticated %}
+        
+        {# 如果购物车不为空，则显示“去结算”按钮 #}
+        {% if cart_items %}
+            <a href="{% url 'recharge:order_create' %}" style="background-color: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; margin-left: 15px;">去结算</a>
+        {% endif %}
+
+    {% else %}
+        {# 如果用户未登录，则提示他去登录 #}
+        <p style="margin-top: 15px; color: red;">
+            请<a href="{% url 'users:login' %}?next={% url 'cart:cart_detail' %}">登录</a>后才能结算。
+        </p>
+    {% endif %}
+</p>
+{% endblock %}

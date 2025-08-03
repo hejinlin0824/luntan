@@ -1,0 +1,21 @@
+{# recharge/templates/recharge/create.html #}
+{% extends 'base.html' %}
+
+{% block title %}充值点数{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin-top: 40px;">
+    <h2>充值点数</h2>
+    <p>请输入您想充值的金额 (1元 = 1点数)。</p>
+    <form method="post">
+        {% csrf_token %}
+
+        {# 使用 Django 表单来渲染，它会自动处理错误信息 #}
+        {{ form.as_p }}
+
+        <button type="submit" style="background-color: #007bff; color: white; padding: 12px 25px; border: none; border-radius: 5px; font-size: 1.1em; cursor: pointer; margin-top: 15px;">
+            生成支付信息
+        </button>
+    </form>
+</div>
+{% endblock %}

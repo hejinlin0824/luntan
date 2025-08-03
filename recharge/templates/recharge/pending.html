@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}请完成支付{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin-top: 40px;">
+    <h1>请完成充值</h1>
+    <p>您的充值订单已成功创建。</p>
+
+    <div style="margin-top: 30px; padding: 20px; border: 1px dashed #ccc; text-align: center; background-color: #fff;">
+        <h2>请完成支付</h2>
+        <p>请使用支付宝扫描下方二维码，支付总金额 <strong>¥{{ order.amount }}</strong></p>
+        <p style="color: red; font-weight: bold; font-size: 1.2em;">
+            重要：支付时请务必在备注中填写您的充值订单号：
+            <br>
+            <strong style="font-size: 1.5em; letter-spacing: 2px;">{{ order.order_number }}</strong>
+        </p>
+        
+        {% load static %}
+        <img src="{% static 'images/收款码.jpg' %}" alt="支付宝收款二维码" style="width: 250px; height: 250px; margin-top:15px;">
+    
+        <p style="margin-top: 20px;">支付完成后，我们会在后台进行人工确认，并尽快为您发货。</p>
+    
+        <a href="{% url 'recharge:payment_notification' order.id %}" 
+        style="display: inline-block; margin-top: 20px; background-color: #28a745; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-size: 1.1em;">
+        我已完成支付，通知管理员
+        </a>
+    </div>
+</div>
+{% endblock %}

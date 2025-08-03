@@ -1,0 +1,143 @@
+{# products/templates/products/product_list.html (最终版本) #}
+
+{% extends 'base.html' %}
+{% load mptt_tags %} 
+
+{% block title %}
+    {% if category %}{{ category.name }}{% else %}所有商品{% endif %} - 我的在线商城
+{% endblock %}
+
+{% block styles %}
+    <style>
+        /* 页面主布局 */
+        .page-container { 
+            display: flex; 
+            gap: 30px; 
+            margin-top: 20px;
+        }
+        .sidebar { 
+            flex: 0 0 240px; 
+        }
+        .main-content { 
+            flex: 1; 
+        }
+
+        
+
+        /* 侧边栏分类样式 */
+        .sidebar h3 { margin-top: 0; }
+        .sidebar ul { list-style: none; padding: 0; margin: 0; }
+        .sidebar ul.children { padding-left: 20px; }
+        .sidebar li a { text-decoration: none; color: #333; display: block; padding: 8px 10px; border-radius: 4px; margin-bottom: 4px; }
+        .sidebar li.active > a, .sidebar li a:hover { background-color: #e9ecef; font-weight: bold; }
+
+        /* 商品列表样式 */
+        .product { border: 1px solid #dee2e6; padding: 15px; margin-bottom: 15px; border-radius: 5px; background-color: #fff; }
+
+        /* 分页导航样式 */
+        .pagination-nav { margin-top: 30px; }
+        .pagination { display: flex; padding-left: 0; list-style: none; border-radius: .25rem; justify-content: center; }
+        .page-item .page-link { position: relative; display: block; padding: .5rem .75rem; margin-left: -1px; line-height: 1.25; color: #007bff; background-color: #fff; border: 1px solid #dee2e6; text-decoration: none; }
+        .page-item.disabled .page-link { color: #6c757d; pointer-events: none; cursor: auto; background-color: #fff; border-color: #dee2e6; }
+        .page-item.active .page-link { z-index: 1; color: #fff; background-color: #007bff; border-color: #007bff; }
+    </style>
+{% endblock %}
+
+
+{% block content %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'homepage' %}">主页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}">商品</a></li>
+            {% if category %}
+                {% for ancestor in category.get_ancestors %}
+                    <li class="breadcrumb-item"><a href="{% url 'products:product_list_by_category' ancestor.slug %}">{{ ancestor.name }}</a></li>
+                {% endfor %}
+                <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <h2>{% if category %}{{ category.name }}{% else %}所有商品{% endif %}</h2>
+
+    <div class="page-container">
+
+        <aside class="sidebar">
+            <h3>商品分类</h3>
+            <ul>
+                {# ↓↓↓ 修复：使用全局变量 menu_categories ↓↓↓ #}
+                {% recursetree menu_categories %}
+                    <li class="{% if category and category.pk == node.pk %}active{% endif %}">
+                        <a href="{% url 'products:product_list_by_category' node.slug %}">{{ node.name }}</a>
+                        {% if not node.is_leaf_node %}
+                            <ul class="children">
+                                {{ children }}
+                            </ul>
+                        {% endif %}
+                    </li>
+                {% endrecursetree %}
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            {# ↓↓↓ 修改：使用 page_obj 变量进行循环 ↓↓↓ #}
+            {% if page_obj %}
+                {% for product in page_obj %}
+                    <div class="product" style="display: flex; gap: 20px;">
+                        <div class="product-image" style="flex: 0 0 180px;">
+                            <a href="{% url 'products:product_detail' id=product.id slug=product.slug %}">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: auto; border-radius: 4px;">
+                                {% else %}
+                                    <div style="width:100%; height:150px; background-color:#eee; display:flex; align-items:center; justify-content:center; color:#aaa; border-radius: 4px;">无图片</div>
+                                {% endif %}
+                            </a>
+                        </div>
+
+                        <div class="product-details">
+                            <h3><a href="{% url 'products:product_detail' id=product.id slug=product.slug %}" style="text-decoration:none; color:inherit;">{{ product.name }}</a></h3>
+                            <p>价格: ¥{{ product.price }}</p>
+                            <p>{{ product.description }}</p>
+                            <p><strong>库存: {{ product.stock }}</strong></p>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>这个分类下暂时没有商品。</p>
+            {% endif %}
+
+            {# ↓↓↓ 新增：分页导航控件 ↓↓↓ #}
+            <nav aria-label="Page navigation" class="pagination-nav">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">上一页</span>
+                        </li>
+                    {% endif %}
+            
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">
+                            第 {{ page_obj.number }} 页 / 共 {{ page_obj.paginator.num_pages }} 页
+                        </span>
+                    </li>
+            
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">下一页</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+
+        </main>
+
+    </div> 
+{% endblock %}

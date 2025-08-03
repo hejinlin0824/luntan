@@ -1,0 +1,46 @@
+{# recharge/templates/recharge/confirm_purchase.html #}
+{% extends "base.html" %}
+
+{% block title %}确认订单{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px;">
+    <h1>请确认您的订单</h1>
+
+    <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 5px; background: #fff;">
+        <h3>订单内容</h3>
+        <ul>
+            {% for item in cart.items.all %}
+                <li>{{ item.product.name }} (x{{ item.quantity }})</li>
+            {% endfor %}
+        </ul>
+        <hr>
+        <p style="text-align: right; font-size: 1.2em;"><strong>总计需要点数: {{ total_cost }}</strong></p>
+    </div>
+
+    <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 5px; background: #fff;">
+        <h3>您的账户信息</h3>
+        <p>当前可用点数: <strong>{{ user.profile.points }}</strong></p>
+        
+        {% if user.profile.points >= total_cost %}
+            <p style="color: green;">您的点数充足。</p>
+        {% else %}
+            <p style="color: red;">您的点数不足！请先去充值。</p>
+        {% endif %}
+    </div>
+
+    {# 只有在点数充足时，才显示最终的确认按钮 #}
+    {% if user.profile.points >= total_cost %}
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" style="width: 100%; background-color: #28a745; color: white; padding: 15px; font-size: 1.2em; border: none; border-radius: 5px; cursor: pointer;">
+                确认支付
+            </button>
+        </form>
+    {% else %}
+        <a href="{% url 'recharge:create_recharge_order' %}" style="display: block; width: 100%; box-sizing: border-box; text-align: center; background-color: #007bff; color: white; padding: 15px; font-size: 1.2em; text-decoration: none; border-radius: 5px;">
+            前往充值
+        </a>
+    {% endif %}
+</div>
+{% endblock %}

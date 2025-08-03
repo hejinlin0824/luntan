@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}我的订单{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>我的订单</h1>
+    {% if orders %}
+        <div class="order-list">
+            {% for order in orders %}
+                <div class="order-item" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 5px; background: #fff;">
+                    <div class="order-header" style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                        <div>
+                            <strong>订单号:</strong> {{ order.order_number }}
+                            <br>
+                            <strong>下单时间:</strong> {{ order.created_at|date:"Y-m-d H:i" }}
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>订单状态:</strong> {{ order.get_status_display }}
+                            <br>
+                            <strong style="color: #e44d26;">总计: ¥{{ order.get_total_cost }}</strong>
+                        </div>
+                    </div>
+                    <div class="order-body">
+                        <strong>订单内容:</strong>
+                        <ul style="list-style: none; padding-left: 15px;">
+                            {% for item in order.items.all %}
+                                <li>{{ item.product.name }} (x{{ item.quantity }})</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>你还没有任何订单。快去<a href="{% url 'products:product_list' %}">购物</a>吧！</p>
+    {% endif %}
+</div>
+{% endblock %}

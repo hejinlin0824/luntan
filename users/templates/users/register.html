@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}注册新用户 - 我的在线商城{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 40px auto; padding: 20px; border: 1px solid #ccc; border-radius: 5px; background-color: #fff;">
+    <h2>注册新账户</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" style="padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; width: 100%;">注册</button>
+    </form>
+</div>
+{% endblock %}
